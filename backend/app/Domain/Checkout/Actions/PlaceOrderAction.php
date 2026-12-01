@@ -171,7 +171,7 @@ final class PlaceOrderAction
                         'store_id' => $product->store_id,
                         'product_name' => $product->name,
                         'product_slug' => $product->slug,
-                        'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)?->sku ?? $product->sku,
+                        'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)->sku ?? $product->sku,
                         'selected_color' => $cartItem->selected_color,
                         'selected_size' => $cartItem->selected_size,
                         'unit_price' => $this->centsToDecimal($unitCents),

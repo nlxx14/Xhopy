@@ -379,7 +379,7 @@ final class CartService
                 'productId' => $product->id,
                 'name' => $product->name,
                 'slug' => $product->slug,
-                'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)?->sku ?? $product->sku,
+                'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)->sku ?? $product->sku,
                 'categoryName' => $product->category->name,
                 'unitPriceFormatted' => Money::formatCents($unitCents, $product->currency),
                 'lineTotalFormatted' => Money::formatCents($lineCents, $product->currency),

@@ -425,7 +425,9 @@ function handleBuyNow(): void {
             <div class="mt-4 space-y-3 border-t border-border/50 pt-3">
                 <PriceDisplay
                     :price-formatted="activePrice.priceFormatted"
-                    :original-price-formatted="activePrice.originalPriceFormatted"
+                    :original-price-formatted="
+                        activePrice.originalPriceFormatted
+                    "
                     :discount-label="activePrice.discountLabel"
                 />
 

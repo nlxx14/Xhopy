@@ -1,4 +1,7 @@
-import type { ProductSummary, ProductVariantPrice } from '@modules/catalog/types';
+import type {
+    ProductSummary,
+    ProductVariantPrice,
+} from '@modules/catalog/types';
 
 export interface ActivePrice {
     priceFormatted: string;
@@ -33,7 +36,10 @@ export function findVariantPrice(
 export function resolveActivePrice(
     product: Pick<
         ProductSummary,
-        'variants' | 'priceFormatted' | 'originalPriceFormatted' | 'discountLabel'
+        | 'variants'
+        | 'priceFormatted'
+        | 'originalPriceFormatted'
+        | 'discountLabel'
     >,
     color: string | null | undefined,
     size: string | null | undefined,

@@ -1136,7 +1136,9 @@ function submitCsvImport(): void {
                         <div v-if="useVariantStocks" class="space-y-2">
                             <div class="grid grid-cols-1 gap-2">
                                 <div
-                                    v-for="(combo, comboIndex) in variantCombinations"
+                                    v-for="(
+                                        combo, comboIndex
+                                    ) in variantCombinations"
                                     :key="combo.key"
                                     class="space-y-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2.5"
                                 >
@@ -1230,18 +1232,15 @@ function submitCsvImport(): void {
                                                 comboIndex,
                                                 'price',
                                             ) ??
-                                            variantEntryError(
-                                                comboIndex,
-                                                'sku',
-                                            )
+                                            variantEntryError(comboIndex, 'sku')
                                         "
                                     />
                                 </div>
                             </div>
                             <p class="text-[11px] text-muted-foreground">
-                                Leave a price blank to use the base price
-                                above. The product is listed from its lowest
-                                variant price.
+                                Leave a price blank to use the base price above.
+                                The product is listed from its lowest variant
+                                price.
                                 <span
                                     v-if="variantPriceSummary"
                                     class="font-semibold text-foreground"

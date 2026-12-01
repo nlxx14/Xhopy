@@ -240,27 +240,28 @@ final class ProductPresenter
      */
     private function variants(Product $product): array
     {
-        return $product->variants
-            ->map(function (ProductVariant $variant) use ($product): array {
-                $priceCents = Money::cents($variant->price);
-                $compareCents = $variant->compare_at_price !== null ? Money::cents($variant->compare_at_price) : null;
-                $discounted = $compareCents !== null && $compareCents > $priceCents;
+        return array_values(
+            $product->variants
+                ->map(function (ProductVariant $variant) use ($product): array {
+                    $priceCents = Money::cents($variant->price);
+                    $compareCents = $variant->compare_at_price !== null ? Money::cents($variant->compare_at_price) : null;
+                    $discounted = $compareCents !== null && $compareCents > $priceCents;
 
-                return [
-                    'color' => $variant->color,
-                    'size' => $variant->size,
-                    'sku' => $variant->sku,
-                    'unitPrice' => $priceCents / 100,
-                    'priceFormatted' => Money::formatCents($priceCents, $product->currency),
-                    'originalPriceFormatted' => $discounted ? Money::formatCents($compareCents, $product->currency) : null,
-                    'discountLabel' => $discounted
-                        ? 'Save '.Money::formatCents($compareCents - $priceCents, $product->currency)
-                        : null,
-                    'stock' => $variant->stock_quantity,
-                ];
-            })
-            ->values()
-            ->all();
+                    return [
+                        'color' => $variant->color,
+                        'size' => $variant->size,
+                        'sku' => $variant->sku,
+                        'unitPrice' => $priceCents / 100,
+                        'priceFormatted' => Money::formatCents($priceCents, $product->currency),
+                        'originalPriceFormatted' => $discounted ? Money::formatCents($compareCents, $product->currency) : null,
+                        'discountLabel' => $discounted
+                            ? 'Save '.Money::formatCents($compareCents - $priceCents, $product->currency)
+                            : null,
+                        'stock' => $variant->stock_quantity,
+                    ];
+                })
+                ->all(),
+        );
     }
 
     private function imageAlt(?ProductImage $image, Product $product): string
