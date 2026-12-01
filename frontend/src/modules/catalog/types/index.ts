@@ -1,3 +1,14 @@
+export interface ProductVariantPrice {
+    color: string;
+    size: string;
+    sku?: string | null;
+    unitPrice: number;
+    priceFormatted: string;
+    originalPriceFormatted?: string | null;
+    discountLabel?: string | null;
+    stock: number;
+}
+
 export interface ProductSummary {
     id: number | string;
     name: string;
@@ -8,6 +19,8 @@ export interface ProductSummary {
     sellerName?: string | null;
     unitPrice: number;
     priceFormatted: string;
+    hasPriceRange?: boolean;
+    priceMaxFormatted?: string | null;
     originalPrice?: number | null;
     originalPriceFormatted?: string | null;
     discountLabel?: string | null;
@@ -21,6 +34,7 @@ export interface ProductSummary {
     availableColors?: string[];
     availableSizes?: string[];
     variantStocks?: Record<string, number> | null;
+    variants?: ProductVariantPrice[];
     selectedColor?: string | null;
     selectedSize?: string | null;
     soldCount?: number;

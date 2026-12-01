@@ -104,6 +104,14 @@ class Product extends Model
     }
 
     /**
+     * @return HasMany<ProductVariant, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<StockMovement, $this>
      */
     public function stockMovements(): HasMany
@@ -222,11 +230,64 @@ class Product extends Model
         $stocks[$matchedKey] = max(0, $currentVariantQty + $delta);
         $this->variant_stocks = $stocks;
 
+        $variant = $this->findVariant($color, $size);
+        if ($variant !== null) {
+            $variant->stock_quantity = $stocks[$matchedKey];
+            $variant->save();
+        }
+
         $total = 0;
         foreach ($stocks as $qty) {
             $total += max(0, (int) $qty);
         }
         $this->stock_quantity = $total;
+    }
+
+    public function hasVariants(): bool
+    {
+        return $this->variants->isNotEmpty();
+    }
+
+    /**
+     * Find the variant row for a color/size selection (case-insensitive, matching variant stock lookups).
+     */
+    public function findVariant(?string $color = null, ?string $size = null): ?ProductVariant
+    {
+        $wantedColor = mb_strtolower($color !== null ? trim($color) : '');
+        $wantedSize = mb_strtolower($size !== null ? trim($size) : '');
+
+        return $this->variants->first(
+            fn (ProductVariant $variant): bool => mb_strtolower($variant->color) === $wantedColor
+                && mb_strtolower($variant->size) === $wantedSize,
+        );
+    }
+
+    /**
+     * Server-authoritative unit price (in cents) for a selection; products without a matching variant use the base price.
+     */
+    public function priceCentsFor(?string $color = null, ?string $size = null): int
+    {
+        $variant = $this->findVariant($color, $size);
+
+        return Money::cents($variant !== null ? $variant->price : $this->price);
+    }
+
+    /**
+     * Cheapest and most expensive selling price (in cents) across all variants, or the base price when none exist.
+     *
+     * @return array{min: int, max: int}
+     */
+    public function priceRangeCents(): array
+    {
+        if (! $this->hasVariants()) {
+            $cents = Money::cents($this->price);
+
+            return ['min' => $cents, 'max' => $cents];
+        }
+
+        $prices = $this->variants->map(fn (ProductVariant $variant): int => Money::cents($variant->price));
+
+        return ['min' => (int) $prices->min(), 'max' => (int) $prices->max()];
     }
 
     /**

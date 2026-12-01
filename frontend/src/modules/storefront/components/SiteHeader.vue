@@ -9,8 +9,11 @@ import {
     Home,
     Layers,
     LayoutGrid,
+    LogOut,
     Menu,
     Monitor,
+    Package,
+    Settings,
     ShieldCheck,
     User,
 } from '@lucide/vue';
@@ -35,9 +38,11 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@shared/components/ui/sheet';
-import { dashboard, home, login, register } from '@/routes';
+import { dashboard, home, login, logout, register } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as ordersIndex } from '@/routes/orders';
 import { index as productsIndex } from '@/routes/products';
+import { edit as editProfile } from '@/routes/profile';
 import type {
     AnnouncementBanner,
     CategorySummary,
@@ -460,16 +465,119 @@ function handleMobileCategory(slug: string | null): void {
                                 <span>Admin</span>
                             </Link>
                         </Button>
-                        <Button
-                            as-child
-                            variant="ghost"
-                            class="hidden h-11 gap-2 rounded-full px-4 sm:inline-flex"
-                        >
-                            <Link :href="dashboard()">
-                                <User class="size-4" aria-hidden="true" />
-                                <span>Account</span>
-                            </Link>
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger as-child>
+                                <Button
+                                    variant="ghost"
+                                    class="hidden h-11 gap-2 rounded-full px-4 sm:inline-flex"
+                                    aria-label="Account menu"
+                                >
+                                    <User class="size-4" aria-hidden="true" />
+                                    <span>Account</span>
+                                    <ChevronDown
+                                        class="size-3.5 text-muted-foreground"
+                                        aria-hidden="true"
+                                    />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                align="end"
+                                class="w-56 rounded-2xl p-1.5"
+                            >
+                                <DropdownMenuLabel class="px-2.5 py-1.5">
+                                    <p
+                                        class="truncate text-xs font-semibold text-foreground"
+                                    >
+                                        {{ user.name }}
+                                    </p>
+                                    <p
+                                        class="truncate text-[11px] font-normal text-muted-foreground"
+                                    >
+                                        {{ user.email }}
+                                    </p>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    as-child
+                                    class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium"
+                                >
+                                    <Link
+                                        :href="dashboard()"
+                                        class="flex w-full items-center gap-2.5"
+                                    >
+                                        <User
+                                            class="size-4 text-muted-foreground"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Account Dashboard</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    as-child
+                                    class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium"
+                                >
+                                    <Link
+                                        :href="ordersIndex()"
+                                        class="flex w-full items-center gap-2.5"
+                                    >
+                                        <Package
+                                            class="size-4 text-muted-foreground"
+                                            aria-hidden="true"
+                                        />
+                                        <span>My Orders</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    as-child
+                                    class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium"
+                                >
+                                    <Link
+                                        :href="editProfile()"
+                                        class="flex w-full items-center gap-2.5"
+                                    >
+                                        <Settings
+                                            class="size-4 text-muted-foreground"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Profile Settings</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    v-if="canAccessAdmin"
+                                    as-child
+                                    class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium"
+                                >
+                                    <Link
+                                        :href="adminDashboard()"
+                                        class="flex w-full items-center gap-2.5"
+                                    >
+                                        <ShieldCheck
+                                            class="size-4 text-primary"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Admin Panel</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    as-child
+                                    class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium text-destructive focus:text-destructive"
+                                >
+                                    <Link
+                                        :href="logout()"
+                                        method="post"
+                                        as="button"
+                                        class="flex w-full items-center gap-2.5 text-left"
+                                    >
+                                        <LogOut
+                                            class="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Log out</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </template>
                     <template v-else>
                         <Button

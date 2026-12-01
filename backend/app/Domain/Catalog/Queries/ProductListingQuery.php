@@ -66,7 +66,7 @@ final class ProductListingQuery
         $query = Product::query()
             ->published()
             ->where('products.stock_quantity', '>', 0)
-            ->with(['category:id,name,slug', 'primaryImage', 'images'])
+            ->with(['category:id,name,slug', 'primaryImage', 'images', 'variants'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews');
 
@@ -102,7 +102,7 @@ final class ProductListingQuery
     {
         $query = Product::query()
             ->published()
-            ->with(['category:id,name,slug', 'primaryImage', 'images'])
+            ->with(['category:id,name,slug', 'primaryImage', 'images', 'variants'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews');
 

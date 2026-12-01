@@ -186,6 +186,8 @@ const colorImageUrls = ref<Record<string, string>>({});
 const colorImagePreviews = ref<Record<string, string>>({});
 const useVariantStocks = ref(false);
 const variantStockValues = ref<Record<string, number>>({});
+const variantPriceValues = ref<Record<string, string>>({});
+const variantSkuValues = ref<Record<string, string>>({});
 
 function parseCommaList(rawText: string): string[] {
     const seen = new Set<string>();
@@ -257,6 +259,53 @@ function setVariantStock(key: string, value: string | number): void {
         [key]: numeric,
     };
 }
+
+function setVariantPrice(key: string, value: string | number): void {
+    variantPriceValues.value = {
+        ...variantPriceValues.value,
+        [key]: String(value ?? ''),
+    };
+}
+
+function setVariantSku(key: string, value: string | number): void {
+    variantSkuValues.value = {
+        ...variantSkuValues.value,
+        [key]: String(value ?? '').toUpperCase(),
+    };
+}
+
+function variantPriceFor(key: string): string {
+    const own = (variantPriceValues.value[key] ?? '').trim();
+
+    return own !== '' ? own : String(productForm.price ?? '0');
+}
+
+function variantEntryError(index: number, field: string): string | undefined {
+    return (productForm.errors as Record<string, string | undefined>)[
+        `variant_stock_entries.${index}.${field}`
+    ];
+}
+
+const variantPriceSummary = computed<string | null>(() => {
+    if (!useVariantStocks.value || variantCombinations.value.length === 0) {
+        return null;
+    }
+
+    const prices = variantCombinations.value
+        .map((combo) => Number.parseFloat(variantPriceFor(combo.key)))
+        .filter((price) => Number.isFinite(price));
+
+    if (prices.length === 0) {
+        return null;
+    }
+
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+
+    return min === max
+        ? `All variants cost ${min.toFixed(2)}`
+        : `Listed from ${min.toFixed(2)} (up to ${max.toFixed(2)})`;
+});
 
 function handleProductImageSelect(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -372,6 +421,8 @@ function openCreateProduct(): void {
     colorImagePreviews.value = {};
     useVariantStocks.value = false;
     variantStockValues.value = {};
+    variantPriceValues.value = {};
+    variantSkuValues.value = {};
     productDialogOpen.value = true;
 }
 
@@ -418,6 +469,18 @@ function openEditProduct(product: AdminProductRow): void {
         useVariantStocks.value = false;
         variantStockValues.value = {};
     }
+
+    const prices: Record<string, string> = {};
+    const skus: Record<string, string> = {};
+    for (const variant of product.variants ?? []) {
+        const key = `${variant.color}|${variant.size}`;
+        prices[key] = variant.price;
+        if (variant.sku) {
+            skus[key] = variant.sku;
+        }
+    }
+    variantPriceValues.value = prices;
+    variantSkuValues.value = skus;
     productDialogOpen.value = true;
 }
 
@@ -446,6 +509,8 @@ function buildProductPayload(
                       0,
                       Number(variantStockValues.value[combo.key] ?? 0) || 0,
                   ),
+                  price: variantPriceFor(combo.key),
+                  sku: (variantSkuValues.value[combo.key] ?? '').trim(),
               }))
             : [],
     };
@@ -939,7 +1004,14 @@ function submitCsvImport(): void {
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div class="grid gap-1.5">
-                            <Label for="prod_price">Price (PHP)</Label>
+                            <Label for="prod_price">
+                                {{
+                                    useVariantStocks &&
+                                    variantCombinations.length > 0
+                                        ? 'Base Price (PHP)'
+                                        : 'Price (PHP)'
+                                }}
+                            </Label>
                             <Input
                                 id="prod_price"
                                 v-model="productForm.price"
@@ -1045,9 +1117,8 @@ function submitCsvImport(): void {
                             class="flex cursor-pointer items-center justify-between gap-2 text-xs font-semibold text-foreground"
                         >
                             <span>
-                                Set different stock quantity per variant ({{
-                                    variantCombinations.length
-                                }}
+                                Set different price, SKU and stock per variant
+                                ({{ variantCombinations.length }}
                                 {{
                                     variantCombinations.length === 1
                                         ? 'variant'
@@ -1063,31 +1134,121 @@ function submitCsvImport(): void {
                         </label>
 
                         <div v-if="useVariantStocks" class="space-y-2">
-                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <div class="grid grid-cols-1 gap-2">
                                 <div
-                                    v-for="combo in variantCombinations"
+                                    v-for="(combo, comboIndex) in variantCombinations"
                                     :key="combo.key"
-                                    class="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2"
+                                    class="space-y-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2.5"
                                 >
-                                    <span
-                                        class="truncate text-xs font-medium text-foreground"
+                                    <p
+                                        class="text-xs font-semibold text-foreground"
                                     >
                                         {{ combo.label }}
-                                    </span>
-                                    <Input
-                                        :model-value="
-                                            variantStockValues[combo.key] ?? 0
-                                        "
-                                        type="number"
-                                        min="0"
-                                        class="h-8 w-20 text-right text-xs"
-                                        :aria-label="`Stock for ${combo.label}`"
-                                        @update:model-value="
-                                            setVariantStock(combo.key, $event)
+                                    </p>
+                                    <div
+                                        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_5rem] gap-2"
+                                    >
+                                        <div class="grid gap-1">
+                                            <span
+                                                class="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
+                                                >Price (PHP)</span
+                                            >
+                                            <Input
+                                                :model-value="
+                                                    variantPriceValues[
+                                                        combo.key
+                                                    ] ?? ''
+                                                "
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                :placeholder="
+                                                    String(
+                                                        productForm.price ?? '',
+                                                    )
+                                                "
+                                                class="h-8 text-xs"
+                                                :aria-label="`Price for ${combo.label}`"
+                                                @update:model-value="
+                                                    setVariantPrice(
+                                                        combo.key,
+                                                        $event,
+                                                    )
+                                                "
+                                            />
+                                        </div>
+                                        <div class="grid gap-1">
+                                            <span
+                                                class="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
+                                                >SKU (optional)</span
+                                            >
+                                            <Input
+                                                :model-value="
+                                                    variantSkuValues[
+                                                        combo.key
+                                                    ] ?? ''
+                                                "
+                                                placeholder="SKU"
+                                                maxlength="64"
+                                                class="h-8 text-xs"
+                                                :aria-label="`SKU for ${combo.label}`"
+                                                @update:model-value="
+                                                    setVariantSku(
+                                                        combo.key,
+                                                        $event,
+                                                    )
+                                                "
+                                            />
+                                        </div>
+                                        <div class="grid gap-1">
+                                            <span
+                                                class="text-right text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
+                                                >Stock</span
+                                            >
+                                            <Input
+                                                :model-value="
+                                                    variantStockValues[
+                                                        combo.key
+                                                    ] ?? 0
+                                                "
+                                                type="number"
+                                                min="0"
+                                                class="h-8 text-right text-xs"
+                                                :aria-label="`Stock for ${combo.label}`"
+                                                @update:model-value="
+                                                    setVariantStock(
+                                                        combo.key,
+                                                        $event,
+                                                    )
+                                                "
+                                            />
+                                        </div>
+                                    </div>
+                                    <InputError
+                                        :message="
+                                            variantEntryError(
+                                                comboIndex,
+                                                'price',
+                                            ) ??
+                                            variantEntryError(
+                                                comboIndex,
+                                                'sku',
+                                            )
                                         "
                                     />
                                 </div>
                             </div>
+                            <p class="text-[11px] text-muted-foreground">
+                                Leave a price blank to use the base price
+                                above. The product is listed from its lowest
+                                variant price.
+                                <span
+                                    v-if="variantPriceSummary"
+                                    class="font-semibold text-foreground"
+                                >
+                                    {{ variantPriceSummary }}.
+                                </span>
+                            </p>
                             <p class="text-[11px] text-muted-foreground">
                                 Total stock across all variants:
                                 <strong class="text-foreground">{{
@@ -1157,7 +1318,7 @@ function submitCsvImport(): void {
                         <input
                             id="prod_image"
                             type="file"
-                            accept="image/jpeg,image/png,image/webp"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
                             class="block w-full cursor-pointer text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-foreground hover:file:bg-primary/90"
                             @change="handleProductImageSelect"
                         />
@@ -1229,7 +1390,7 @@ function submitCsvImport(): void {
                                 <input
                                     :id="`prod_color_img_${colorIndex}`"
                                     type="file"
-                                    accept="image/jpeg,image/png,image/webp"
+                                    accept="image/jpeg,image/png,image/webp,image/avif"
                                     class="block w-full cursor-pointer text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-foreground hover:file:bg-secondary/80"
                                     @change="
                                         handleColorImageSelect(color, $event)

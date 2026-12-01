@@ -28,6 +28,10 @@ import {
     pickInitialVariant,
     resolveVariantStock,
 } from '@modules/catalog/utils/variantStock';
+import {
+    priceRangeLabel,
+    resolveActivePrice,
+} from '@modules/catalog/utils/variantPrice';
 import type { ProductDetail, ProductSummary } from '@modules/catalog/types';
 import {
     StorefrontLayout,
@@ -75,6 +79,14 @@ const activeVariantStock = computed<number>(() =>
 
 const activeVariantInStock = computed<boolean>(
     () => props.product.inStock && activeVariantStock.value > 0,
+);
+
+const activePrice = computed(() =>
+    resolveActivePrice(props.product, selectedColor.value, selectedSize.value),
+);
+
+const priceRange = computed<string | null>(() =>
+    priceRangeLabel(props.product),
 );
 
 const maxOrderQuantity = computed<number>(() =>
@@ -169,7 +181,7 @@ function handleAddCurrentToCart(): void {
     for (let i = 0; i < quantity.value; i += 1) {
         cartPreview.add({
             name: props.product.name,
-            priceFormatted: props.product.priceFormatted,
+            priceFormatted: activePrice.value.priceFormatted,
         });
     }
 
@@ -403,12 +415,18 @@ function handleSubmitReview(): void {
                         <div class="border-y border-border py-4">
                             <PriceDisplay
                                 size="lg"
-                                :price-formatted="product.priceFormatted"
+                                :price-formatted="activePrice.priceFormatted"
                                 :original-price-formatted="
-                                    product.originalPriceFormatted
+                                    activePrice.originalPriceFormatted
                                 "
-                                :discount-label="product.discountLabel"
+                                :discount-label="activePrice.discountLabel"
                             />
+                            <p
+                                v-if="priceRange"
+                                class="mt-1 text-xs text-muted-foreground"
+                            >
+                                Price varies by option: {{ priceRange }}
+                            </p>
                         </div>
 
                         <p

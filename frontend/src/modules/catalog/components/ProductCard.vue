@@ -20,6 +20,7 @@ import {
     pickInitialVariant,
     resolveVariantStock,
 } from '@modules/catalog/utils/variantStock';
+import { resolveActivePrice } from '@modules/catalog/utils/variantPrice';
 import { Badge } from '@shared/components/ui/badge';
 import { Button } from '@shared/components/ui/button';
 import { store as storeCartItemRoute } from '@/routes/cart/items';
@@ -52,6 +53,10 @@ const activeVariantStock = computed<number>(() =>
 
 const activeVariantInStock = computed<boolean>(
     () => props.product.inStock && activeVariantStock.value > 0,
+);
+
+const activePrice = computed(() =>
+    resolveActivePrice(props.product, selectedColor.value, selectedSize.value),
 );
 
 const activeStockBadgeLabel = computed<string>(() => {
@@ -419,9 +424,9 @@ function handleBuyNow(): void {
 
             <div class="mt-4 space-y-3 border-t border-border/50 pt-3">
                 <PriceDisplay
-                    :price-formatted="product.priceFormatted"
-                    :original-price-formatted="product.originalPriceFormatted"
-                    :discount-label="product.discountLabel"
+                    :price-formatted="activePrice.priceFormatted"
+                    :original-price-formatted="activePrice.originalPriceFormatted"
+                    :discount-label="activePrice.discountLabel"
                 />
 
                 <div v-if="activeVariantInStock" class="grid grid-cols-2 gap-2">

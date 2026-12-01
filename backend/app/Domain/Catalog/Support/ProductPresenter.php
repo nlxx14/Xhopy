@@ -7,6 +7,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductReview;
+use App\Domain\Catalog\Models\ProductVariant;
 
 /**
  * Maps catalog models to the exact prop shapes consumed by the Vue storefront.
@@ -41,6 +42,7 @@ final class ProductPresenter
             'availableColors' => $product->available_colors ?? [],
             'availableSizes' => $product->available_sizes ?? [],
             'variantStocks' => $product->variant_stocks,
+            'variants' => $this->variants($product),
             'soldCount' => $this->soldCount($product),
             'isWishlisted' => $isWishlisted,
             ...$this->ratings($product),
@@ -87,6 +89,7 @@ final class ProductPresenter
             'availableColors' => $product->available_colors ?? [],
             'availableSizes' => $product->available_sizes ?? [],
             'variantStocks' => $product->variant_stocks,
+            'variants' => $this->variants($product),
             'soldCount' => $this->soldCount($product),
             'isWishlisted' => $isWishlisted,
             ...$this->ratings($product),
@@ -210,11 +213,15 @@ final class ProductPresenter
     private function pricing(Product $product): array
     {
         $discounted = $product->hasDiscount();
-        $priceCents = Money::cents($product->price);
+        $range = $product->priceRangeCents();
+        $hasRange = $range['min'] !== $range['max'];
+        $priceCents = $hasRange ? $range['min'] : Money::cents($product->price);
 
         return [
             'unitPrice' => $priceCents / 100,
             'priceFormatted' => Money::formatCents($priceCents, $product->currency),
+            'hasPriceRange' => $hasRange,
+            'priceMaxFormatted' => $hasRange ? Money::formatCents($range['max'], $product->currency) : null,
             'originalPrice' => $discounted ? Money::cents((string) $product->compare_at_price) / 100 : null,
             'originalPriceFormatted' => $discounted
                 ? Money::format((string) $product->compare_at_price, $product->currency)
@@ -224,6 +231,36 @@ final class ProductPresenter
                 : null,
             'currency' => $product->currency,
         ];
+    }
+
+    /**
+     * Per-spec selling prices so the storefront can show the right price for the selected option.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function variants(Product $product): array
+    {
+        return $product->variants
+            ->map(function (ProductVariant $variant) use ($product): array {
+                $priceCents = Money::cents($variant->price);
+                $compareCents = $variant->compare_at_price !== null ? Money::cents($variant->compare_at_price) : null;
+                $discounted = $compareCents !== null && $compareCents > $priceCents;
+
+                return [
+                    'color' => $variant->color,
+                    'size' => $variant->size,
+                    'sku' => $variant->sku,
+                    'unitPrice' => $priceCents / 100,
+                    'priceFormatted' => Money::formatCents($priceCents, $product->currency),
+                    'originalPriceFormatted' => $discounted ? Money::formatCents($compareCents, $product->currency) : null,
+                    'discountLabel' => $discounted
+                        ? 'Save '.Money::formatCents($compareCents - $priceCents, $product->currency)
+                        : null,
+                    'stock' => $variant->stock_quantity,
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     private function imageAlt(?ProductImage $image, Product $product): string

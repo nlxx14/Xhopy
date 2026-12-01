@@ -32,7 +32,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->published()
             ->where('products.slug', $slug)
-            ->with(['category', 'images', 'reviews.user:id,name'])
+            ->with(['category', 'images', 'variants', 'reviews.user:id,name'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->firstOrFail();
@@ -53,7 +53,7 @@ class ProductController extends Controller
             ->published()
             ->where('products.category_id', $product->category_id)
             ->whereKeyNot($product->getKey())
-            ->with(['category:id,name,slug', 'primaryImage', 'images'])
+            ->with(['category:id,name,slug', 'primaryImage', 'images', 'variants'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->orderByDesc('products.is_featured')

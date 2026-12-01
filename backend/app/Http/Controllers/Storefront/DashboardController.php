@@ -155,7 +155,7 @@ class DashboardController extends Controller
             Product::query()
                 ->published()
                 ->whereIn('products.id', $purchasedProductIds)
-                ->with(['category:id,name,slug', 'primaryImage'])
+                ->with(['category:id,name,slug', 'primaryImage', 'variants'])
                 ->withAvg('reviews', 'rating')
                 ->withCount('reviews')
                 ->limit(4)

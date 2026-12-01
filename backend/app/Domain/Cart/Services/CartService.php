@@ -329,7 +329,7 @@ final class CartService
             ];
         }
 
-        $cart->load(['items.product.category', 'items.product.primaryImage', 'items.product.images']);
+        $cart->load(['items.product.category', 'items.product.primaryImage', 'items.product.images', 'items.product.variants']);
 
         $items = [];
         $itemCount = 0;
@@ -357,7 +357,7 @@ final class CartService
                 $hasUnavailableItems = true;
             }
 
-            $unitCents = Money::cents($product->price);
+            $unitCents = $product->priceCentsFor($cartItem->selected_color, $cartItem->selected_size);
             $lineCents = $unitCents * $cartItem->quantity;
 
             if ($isAvailable) {
@@ -379,7 +379,7 @@ final class CartService
                 'productId' => $product->id,
                 'name' => $product->name,
                 'slug' => $product->slug,
-                'sku' => $product->sku,
+                'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)?->sku ?? $product->sku,
                 'categoryName' => $product->category->name,
                 'unitPriceFormatted' => Money::formatCents($unitCents, $product->currency),
                 'lineTotalFormatted' => Money::formatCents($lineCents, $product->currency),

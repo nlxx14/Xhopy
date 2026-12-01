@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+frontend/node_modules
+backend/vendor
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/public/build
+backend/public/hot
+backend/public/storage
+dist

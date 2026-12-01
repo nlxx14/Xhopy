@@ -12,6 +12,7 @@ use App\Domain\Admin\Services\AdminAuditRecorder;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Support\Money;
 use App\Domain\Catalog\Support\ProductPresenter;
 use App\Domain\Inventory\Enums\StockMovementType;
@@ -29,7 +30,7 @@ class AdminCatalogController extends Controller
     {
         $products = array_values(
             Product::query()
-                ->with(['category:id,name,slug', 'primaryImage', 'images'])
+                ->with(['category:id,name,slug', 'primaryImage', 'images', 'variants'])
                 ->withSum('stockMovements as ledger_stock_sum', 'quantity_delta')
                 ->orderByDesc('updated_at')
                 ->orderByDesc('id')
@@ -61,6 +62,18 @@ class AdminCatalogController extends Controller
                         'availableColors' => $product->available_colors ?? [],
                         'availableSizes' => $product->available_sizes ?? [],
                         'variantStocks' => $product->variant_stocks,
+                        'variants' => $product->variants
+                            ->map(fn (ProductVariant $variant): array => [
+                                'id' => $variant->id,
+                                'color' => $variant->color,
+                                'size' => $variant->size,
+                                'sku' => $variant->sku,
+                                'price' => $variant->price,
+                                'compareAtPrice' => $variant->compare_at_price,
+                                'stockQuantity' => $variant->stock_quantity,
+                            ])
+                            ->values()
+                            ->all(),
                     ];
                 })
                 ->all(),
@@ -350,16 +363,30 @@ class AdminCatalogController extends Controller
             'variant_stock_entries.*.color' => ['nullable', 'string', 'max:80'],
             'variant_stock_entries.*.size' => ['nullable', 'string', 'max:80'],
             'variant_stock_entries.*.quantity' => ['required_with:variant_stock_entries.*', 'integer', 'min:0', 'max:100000'],
+            'variant_stock_entries.*.price' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+            'variant_stock_entries.*.compare_at_price' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+            'variant_stock_entries.*.sku' => [
+                'nullable',
+                'string',
+                'max:64',
+                'regex:/^[A-Za-z0-9\-_]{3,64}$/',
+                'distinct:ignore_case',
+                Rule::unique('product_variants', 'sku')->where(
+                    fn ($query) => $ignoreProductId === null
+                        ? $query
+                        : $query->where('product_id', '!=', $ignoreProductId),
+                ),
+            ],
             'variant_stocks' => ['nullable', 'array', 'max:200'],
             'variant_stocks.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'status' => ['required', Rule::enum(ProductStatus::class)],
             'is_featured' => ['nullable', 'boolean'],
             'featured_rank' => ['nullable', 'integer', 'min:1', 'max:999'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'image_url' => ['nullable', 'url:https', 'max:500'],
             'color_images' => ['nullable', 'array', 'max:20'],
             'color_images.*.color' => ['required_with:color_images.*', 'string', 'max:80'],
-            'color_images.*.file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'color_images.*.file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'color_images.*.url' => ['nullable', 'url:https', 'max:500'],
         ];
     }

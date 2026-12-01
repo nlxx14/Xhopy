@@ -6,7 +6,6 @@ use App\Domain\Cart\Models\CartItem;
 use App\Domain\Cart\Services\CartService;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Product;
-use App\Domain\Catalog\Support\Money;
 use App\Domain\Customer\Models\CustomerAddress;
 use App\Domain\Inventory\Enums\StockMovementType;
 use App\Domain\Inventory\Services\InventoryService;
@@ -102,7 +101,7 @@ final class PlaceOrderAction
             /** @var Collection<int, Product> $lockedProducts */
             $lockedProducts = Product::query()
                 ->whereIn('id', $productIds)
-                ->with('category')
+                ->with(['category', 'variants'])
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
@@ -146,7 +145,7 @@ final class PlaceOrderAction
                     ]);
                 }
 
-                $unitCents = Money::cents($product->price);
+                $unitCents = $product->priceCentsFor($cartItem->selected_color, $cartItem->selected_size);
                 $lineCents = $unitCents * $cartItem->quantity;
                 $subtotalCents += $lineCents;
 
@@ -172,7 +171,7 @@ final class PlaceOrderAction
                         'store_id' => $product->store_id,
                         'product_name' => $product->name,
                         'product_slug' => $product->slug,
-                        'sku' => $product->sku,
+                        'sku' => $product->findVariant($cartItem->selected_color, $cartItem->selected_size)?->sku ?? $product->sku,
                         'selected_color' => $cartItem->selected_color,
                         'selected_size' => $cartItem->selected_size,
                         'unit_price' => $this->centsToDecimal($unitCents),

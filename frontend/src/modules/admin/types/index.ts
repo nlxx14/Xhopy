@@ -79,6 +79,17 @@ export interface AdminProductRow {
     availableColors?: string[];
     availableSizes?: string[];
     variantStocks?: Record<string, number> | null;
+    variants?: AdminProductVariantRow[];
+}
+
+export interface AdminProductVariantRow {
+    id: number;
+    color: string;
+    size: string;
+    sku: string | null;
+    price: string;
+    compareAtPrice: string | null;
+    stockQuantity: number;
 }
 
 export interface AdminCategoryRow {
