@@ -40,57 +40,87 @@ const isStaffOrAdmin = computed(() => {
     return role === 'staff' || role === 'admin';
 });
 
-const mainNavItems = computed<NavItem[]>(() => {
+interface NavGroup {
+    label: string;
+    items: NavItem[];
+}
+
+const navGroups = computed<NavGroup[]>(() => {
     if (isStaffOrAdmin.value) {
         return [
             {
-                title: 'Admin Overview',
-                href: adminDashboard(),
-                icon: ShieldCheck,
+                label: 'Overview',
+                items: [
+                    {
+                        title: 'Admin Overview',
+                        href: adminDashboard(),
+                        icon: ShieldCheck,
+                    },
+                ],
             },
             {
-                title: 'Catalog & Inventory',
-                href: adminProductsIndex(),
-                icon: Boxes,
+                label: 'Operations',
+                items: [
+                    {
+                        title: 'Catalog & Inventory',
+                        href: adminProductsIndex(),
+                        icon: Boxes,
+                    },
+                    {
+                        title: 'Order Fulfillment',
+                        href: adminOrdersIndex(),
+                        icon: ClipboardList,
+                    },
+                    {
+                        title: 'Customers & Audit',
+                        href: adminCustomersIndex(),
+                        icon: Users,
+                    },
+                ],
             },
             {
-                title: 'Order Fulfillment',
-                href: adminOrdersIndex(),
-                icon: ClipboardList,
-            },
-            {
-                title: 'Customers & Audit',
-                href: adminCustomersIndex(),
-                icon: Users,
-            },
-            {
-                title: 'Storefront',
-                href: home(),
-                icon: Store,
+                label: 'Store',
+                items: [
+                    {
+                        title: 'View Storefront',
+                        href: home(),
+                        icon: Store,
+                    },
+                ],
             },
         ];
     }
 
     return [
         {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
+            label: 'Account',
+            items: [
+                {
+                    title: 'Dashboard',
+                    href: dashboard(),
+                    icon: LayoutGrid,
+                },
+                {
+                    title: 'My Orders',
+                    href: ordersIndex(),
+                    icon: Package,
+                },
+                {
+                    title: 'Shopping Cart',
+                    href: cartIndex(),
+                    icon: ShoppingBag,
+                },
+            ],
         },
         {
-            title: 'My Orders',
-            href: ordersIndex(),
-            icon: Package,
-        },
-        {
-            title: 'Shopping Cart',
-            href: cartIndex(),
-            icon: ShoppingBag,
-        },
-        {
-            title: 'Storefront',
-            href: home(),
-            icon: Store,
+            label: 'Store',
+            items: [
+                {
+                    title: 'View Storefront',
+                    href: home(),
+                    icon: Store,
+                },
+            ],
         },
     ];
 });
@@ -114,8 +144,13 @@ const mainNavItems = computed<NavItem[]>(() => {
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
-            <NavMain :items="mainNavItems" />
+        <SidebarContent class="gap-3">
+            <NavMain
+                v-for="group in navGroups"
+                :key="group.label"
+                :label="group.label"
+                :items="group.items"
+            />
         </SidebarContent>
 
         <SidebarFooter>
