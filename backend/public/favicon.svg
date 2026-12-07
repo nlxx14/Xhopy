@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-    <defs>
-        <linearGradient id="xhopyBadgeGradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#c90c22"/>
-            <stop offset="100%" stop-color="#960013"/>
-        </linearGradient>
-    </defs>
-    <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#xhopyBadgeGradient)"/>
-    <path fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd" d="M18.1 15.2V13.8C18.1 10.54 20.74 7.9 24 7.9C27.26 7.9 29.9 10.54 29.9 13.8V15.2H27.15V13.8C27.15 12.06 25.74 10.65 24 10.65C22.26 10.65 20.85 12.06 20.85 13.8V15.2H18.1ZM14.5 16.5C13.38 16.5 12.43 17.33 12.28 18.44L10.12 34.7C9.81 37.06 11.65 39.15 14.03 39.15H33.97C36.35 39.15 38.19 37.06 37.88 34.7L35.72 18.44C35.57 17.33 34.62 16.5 33.5 16.5H14.5ZM18.35 22.15H21.9L24 25.5L26.1 22.15H29.65L25.95 27.85L29.85 33.85H26.2L24 30.3L21.8 33.85H18.15L22.05 27.85L18.35 22.15Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+    <rect width="40" height="40" rx="8" fill="#111114"/>
+    <path fill="#ffffff" d="M25 8H32.5L25.05 18.65L21.3 13.3L25 8ZM15 32H7.5L14.95 21.35L18.7 26.7L15 32Z"/>
+    <path fill="#e11d2e" d="M7.5 8H15L32.5 32H25L7.5 8Z"/>
 </svg>

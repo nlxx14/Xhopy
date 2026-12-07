@@ -1,72 +1,39 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Lock, ShieldCheck, Truck } from '@lucide/vue';
+import { onMounted, ref } from 'vue';
 import BrandLogo from '@shared/components/BrandLogo.vue';
 import { home, login, register } from '@/routes';
 
 const currentYear = new Date().getFullYear();
+
+const currencies = [
+    { code: 'PHP', label: 'PHP (₱ Philippine Peso)' },
+    { code: 'USD', label: 'USD ($ US Dollar)' },
+    { code: 'SGD', label: 'SGD (S$ Singapore Dollar)' },
+    { code: 'JPY', label: 'JPY (¥ Japanese Yen)' },
+    { code: 'EUR', label: 'EUR (€ Euro)' },
+    { code: 'GBP', label: 'GBP (£ British Pound)' },
+    { code: 'AUD', label: 'AUD (A$ Australian Dollar)' },
+];
+
+const selectedCurrency = ref('PHP');
+
+onMounted(() => {
+    const saved = window.localStorage.getItem('xhopy_currency');
+    if (saved && currencies.some((c) => c.code === saved)) {
+        selectedCurrency.value = saved;
+    }
+});
+
+function handleCurrencyChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    selectedCurrency.value = value;
+    window.localStorage.setItem('xhopy_currency', value);
+}
 </script>
 
 <template>
     <footer class="border-t border-border bg-charcoal text-charcoal-foreground">
-        <!-- Trust & Service Guarantees (Accurate engineering statements only) -->
-        <div class="border-b border-white/10">
-            <div
-                class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6 lg:px-8"
-            >
-                <div class="flex items-start gap-3.5">
-                    <span
-                        class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary-foreground"
-                    >
-                        <ShieldCheck class="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <h3 class="text-sm font-semibold">
-                            Authoritative Pricing &amp; Inventory
-                        </h3>
-                        <p class="mt-0.5 text-xs text-charcoal-foreground/75">
-                            All product availability, discounts, and order
-                            totals are verified server-side at checkout.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-start gap-3.5">
-                    <span
-                        class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary-foreground"
-                    >
-                        <Lock class="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <h3 class="text-sm font-semibold">
-                            Protected Account &amp; Checkout
-                        </h3>
-                        <p class="mt-0.5 text-xs text-charcoal-foreground/75">
-                            Supports two-factor authentication, passkeys, and
-                            cryptographically verified payment webhooks.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-start gap-3.5">
-                    <span
-                        class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary-foreground"
-                    >
-                        <Truck class="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <h3 class="text-sm font-semibold">
-                            Transparent Order Tracking
-                        </h3>
-                        <p class="mt-0.5 text-xs text-charcoal-foreground/75">
-                            Real-time status history from reservation and
-                            payment confirmation through fulfillment.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- Primary Footer Navigation -->
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
@@ -145,7 +112,35 @@ const currentYear = new Date().getFullYear();
                 class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-charcoal-foreground/60 sm:flex-row"
             >
                 <p>&copy; {{ currentYear }} XHopy. All rights reserved.</p>
-                <p>Currency: PHP (&#8369; Philippine Peso)</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label
+                        for="footer-currency"
+                        class="text-charcoal-foreground/70"
+                    >
+                        Currency:
+                    </label>
+                    <select
+                        id="footer-currency"
+                        :value="selectedCurrency"
+                        class="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-charcoal-foreground focus:border-primary focus:outline-none"
+                        @change="handleCurrencyChange"
+                    >
+                        <option
+                            v-for="currency in currencies"
+                            :key="currency.code"
+                            :value="currency.code"
+                            class="bg-neutral-900 text-white"
+                        >
+                            {{ currency.label }}
+                        </option>
+                    </select>
+                    <span
+                        v-if="selectedCurrency !== 'PHP'"
+                        class="text-[11px] text-charcoal-foreground/50"
+                    >
+                        (Checkout settles in PHP)
+                    </span>
+                </div>
             </div>
         </div>
     </footer>
