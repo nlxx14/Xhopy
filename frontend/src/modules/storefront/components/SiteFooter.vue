@@ -1,34 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
 import BrandLogo from '@shared/components/BrandLogo.vue';
+import { useCurrency } from '@shared/composables/useCurrency';
 import { home, login, register } from '@/routes';
 
 const currentYear = new Date().getFullYear();
-
-const currencies = [
-    { code: 'PHP', label: 'PHP (₱ Philippine Peso)' },
-    { code: 'USD', label: 'USD ($ US Dollar)' },
-    { code: 'SGD', label: 'SGD (S$ Singapore Dollar)' },
-    { code: 'JPY', label: 'JPY (¥ Japanese Yen)' },
-    { code: 'EUR', label: 'EUR (€ Euro)' },
-    { code: 'GBP', label: 'GBP (£ British Pound)' },
-    { code: 'AUD', label: 'AUD (A$ Australian Dollar)' },
-];
-
-const selectedCurrency = ref('PHP');
-
-onMounted(() => {
-    const saved = window.localStorage.getItem('xhopy_currency');
-    if (saved && currencies.some((c) => c.code === saved)) {
-        selectedCurrency.value = saved;
-    }
-});
+const { currencies, selectedCurrency, setCurrency } = useCurrency();
 
 function handleCurrencyChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    selectedCurrency.value = value;
-    window.localStorage.setItem('xhopy_currency', value);
+    setCurrency((event.target as HTMLSelectElement).value);
 }
 </script>
 
@@ -111,7 +91,15 @@ function handleCurrencyChange(event: Event): void {
             <div
                 class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-charcoal-foreground/60 sm:flex-row"
             >
-                <p>&copy; {{ currentYear }} XHopy. All rights reserved.</p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <p>&copy; {{ currentYear }} XHopy. All rights reserved.</p>
+                    <Link
+                        href="/terms"
+                        class="underline-offset-4 hover:text-white hover:underline focus-visible:underline focus-visible:outline-none"
+                    >
+                        Terms &amp; Conditions
+                    </Link>
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <label
                         for="footer-currency"

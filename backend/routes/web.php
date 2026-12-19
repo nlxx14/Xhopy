@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\Support\StorefrontShell;
 use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -16,8 +17,15 @@ use App\Http\Controllers\Storefront\WishlistController;
 use App\Http\Controllers\System\HealthCheckController;
 use App\Http\Controllers\Webhooks\PayMongoWebhookController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('terms', function (StorefrontShell $shell) {
+    return Inertia::render('Terms', [
+        'categories' => $shell->categories(),
+        'cartSummary' => $shell->cartSummary(),
+    ]);
+})->name('terms');
 
 Route::get('health/ready', HealthCheckController::class)
     ->middleware('throttle:60,1')
