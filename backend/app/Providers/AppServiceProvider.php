@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Customer\Models\CustomerAddress;
 use App\Domain\Customer\Policies\CustomerAddressPolicy;
 use App\Domain\Identity\Listeners\AuthAuditSubscriber;
+use App\Domain\Identity\Mail\BrevoTransport;
 use App\Domain\Identity\Services\EmailVerificationCodeService;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Policies\OrderPolicy;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -40,7 +42,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+        $this->configureMailTransports();
         $this->configureDevCommands();
+    }
+
+    protected function configureMailTransports(): void
+    {
+        Mail::extend('brevo', function (): BrevoTransport {
+            return new BrevoTransport((string) config('services.brevo.key', ''));
+        });
     }
 
     protected function configureAuthorization(): void
